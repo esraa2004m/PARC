@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة السائقين</title>
+    <link rel="stylesheet" href="admin-style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <h2>لوحة التحكم</h2>
+            <ul>
+                <li><a href="admin.html" style="color:white; text-decoration:none;">📊 الرئيسية</a></li>
+                <li class="active"><a href="drivers.html" style="color:white; text-decoration:none;">🚚 السائقين</a></li>
+                <li><a href="reports.html" style="color:white; text-decoration:none;">📝 التقارير</a></li>
+                <li>⚙️ الإعدادات</li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <header>
+                <h1>قائمة السائقين المسجلين</h1>
+                <button class="btn-view" style="background-color: #27ae60;">+ إضافة سائق جديد</button>
+            </header>
+
+            <section class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>رقم السائق</th>
+                            <th>الاسم الكامل</th>
+                            <th>رقم اللوحة</th>
+                            <th>الحالة</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#101</td>
+                            <td>أحمد محمد علي</td>
+                            <td>12-3456-78</td>
+                            <td style="color: green;">نشط</td>
+                            <td><button class="btn-view">تعديل</button></td>
+                        </tr>
+                        <tr>
+                            <td>#102</td>
+                            <td>محمود خالد</td>
+                            <td>99-8877-11</td>
+                            <td style="color: red;">إجازة</td>
+                            <td><button class="btn-view">تعديل</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

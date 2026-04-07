@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التقارير الشهرية</title>
+    <link rel="stylesheet" href="admin-style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <h2>لوحة التحكم</h2>
+            <ul>
+                <li><a href="admin.html" style="color:white; text-decoration:none;">📊 الرئيسية</a></li>
+                <li><a href="drivers.html" style="color:white; text-decoration:none;">🚚 السائقين</a></li>
+                <li class="active"><a href="reports.html" style="color:white; text-decoration:none;">📝 التقارير</a></li>
+                <li>⚙️ الإعدادات</li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <header>
+                <h1>التقارير وتحليل الاستهلاك</h1>
+                <button class="btn-view" style="background-color: #e67e22;">تحميل PDF</button>
+            </header>
+
+            <div class="stats-cards">
+                <div class="card">
+                    <h3>أعلى استهلاك (هذا الشهر)</h3>
+                    <p>أحمد محمد (1200 لتر)</p>
+                </div>
+                <div class="card">
+                    <h3>متوسط المسافة المقطوعة</h3>
+                    <p>450 كم / يوم</p>
+                </div>
+            </div>
+
+            <section class="data-table">
+                <h3>تقرير شهر أبريل 2026</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الشهر</th>
+                            <th>إجمالي السولار</th>
+                            <th>عدد الشاحنات</th>
+                            <th>الحالة المالية</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>أبريل</td>
+                            <td>4250 لتر</td>
+                            <td>12</td>
+                            <td>تم التدقيق</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

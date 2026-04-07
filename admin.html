@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم مراقبة السولار</title>
+    <link rel="stylesheet" href="admin-style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.5/xlsx.full.min.js"></script>
+    <style>
+        /* تنسيق إضافي لعمود الصورة */
+        .img-thumbnail {
+            width: 45px;
+            height: 45px;
+            border-radius: 6px;
+            object-fit: cover;
+            border: 1px solid #ddd;
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+        .img-thumbnail:hover {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-logo" style="text-align: center; padding: 15px; border-bottom: 1px solid #34495e; margin-bottom: 20px;">
+                <img src="شعار لجنة الإغاثة الزراعية الفلسطينية.png" alt="PARC Logo" style="max-width: 100px; height: auto;">
+            </div>
+
+            <h2>لوحة التحكم</h2>
+            <ul>
+                <li class="active"><a href="admin.html" style="color:white; text-decoration:none;">📊 الرئيسية</a></li>
+                <li><a href="drivers.html" style="color:white; text-decoration:none;">🚚 السائقين</a></li>
+                <li><a href="reports.html" style="color:white; text-decoration:none;">📝 التقارير</a></li>
+                <li><a href="settings.html" style="color:white; text-decoration:none;">⚙️ الإعدادات</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <header>
+                <div>
+                    <h1>ملخص استهلاك الوقود</h1>
+                    <div class="user-info">مرحباً، م. إسراء</div>
+                </div>
+                <div class="header-btns">
+                    <button onclick="exportToExcel()" class="btn-view" style="background-color: #27ae60;">تصدير Excel</button>
+                    <button onclick="clearAllData()" class="btn-view" style="background-color: #e74c3c;">🗑️ مسح الكل</button>
+                </div>
+            </header>
+
+            <div class="filter-section" style="background: white; padding: 15px; border-radius: 10px; margin-bottom: 20px; display: flex; align-items: center; gap: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                <label style="font-weight: bold;">تصفية حسب السائق:</label>
+                <select id="driverFilter" onchange="loadTrips()" style="padding: 8px; border-radius: 5px; border: 1px solid #ddd; min-width: 200px;">
+                    <option value="all">كل السائقين</option>
+                    <option value="عبدالرحمن حمدان">عبدالرحمن حمدان</option>
+                    <option value="محمد النجار">محمد النجار</option>
+                    <option value="أيمن معروف - ابو العبد">أيمن معروف - ابو العبد</option>
+                    <option value="محمد حجازي">محمد حجازي</option>
+                    <option value="يحيى ابو تيلخ">يحيى ابو تيلخ</option>
+                    <option value="ياسر سكر">ياسر سكر</option>
+                    <option value="محمد حمدان - ابو السعيد">محمد حمدان - ابو السعيد</option>
+                    <option value="هلال ابو عمرة">هلال ابو عمرة</option>
+                </select>
+            </div>
+
+            <div class="stats-cards">
+                <div class="card">
+                    <h3>إجمالي الاستهلاك (للفلتر الحالي)</h3>
+                    <p id="totalFuel">0.0 لتر</p>
+                </div>
+                <div class="card">
+                    <h3>عدد العمليات</h3>
+                    <p id="totalTrips">0</p>
+                </div>
+            </div>
+
+            <section class="data-table">
+                <div style="overflow-x: auto;"> 
+                    <table id="tripTable">
+                        <thead>
+                            <tr>
+                                <th>التاريخ</th>
+                                <th>السائق</th>
+                                <th>المشروع</th>
+                                <th>المسار</th>
+                                <th>المسافة</th>
+                                <th>الاستهلاك</th>
+                                <th>المستلم</th>
+                                <th>الصورة</th>
+                                <th>إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="movementData"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+<script>
+    function loadTrips() {
+        const tableBody = document.getElementById('movementData');
+        const driverFilter = document.getElementById('driverFilter').value;
+        const allTrips = JSON.parse(localStorage.getItem('trips')) || [];
+        
+        // تصفية الرحلات بناءً على اختيار السائق
+        let filteredTrips = driverFilter === "all" ? 
+                            allTrips : 
+                            allTrips.filter(t => t.driver.trim() === driverFilter.trim());
+
+        let totalFuel = 0;
+        tableBody.innerHTML = ""; 
+
+        filteredTrips.forEach((trip, index) => {
+            totalFuel += parseFloat(trip.fuelCons || 0);
+
+            // منطق عرض الصورة المصغرة
+            let photoHtml = trip.photo 
+                ? `<a href="${trip.photo}" target="_blank"><img src="${trip.photo}" class="img-thumbnail" title="اضغط للتكبير"></a>`
+                : `<span style="color:#bdc3c7; font-size: 0.8rem;">لا توجد</span>`;
+
+            const row = `<tr>
+                <td>${trip.date}</td>
+                <td style="font-weight:bold; color: #2c3e50;">${trip.driver || 'غير محدد'}</td>
+                <td>${trip.project}</td>
+                <td>${trip.route}</td>
+                <td>${trip.distance} كم</td>
+                <td style="color:#e67e22; font-weight:bold;">${trip.fuelCons} لتر</td>
+                <td>${trip.fuelRec || 0} لتر</td>
+                <td>${photoHtml}</td>
+                <td>
+                    <button onclick="deleteTrip(${index})" style="background:#ff4757; color:white; border:none; padding: 6px 12px; border-radius:4px; cursor:pointer; font-size: 0.8rem;">حذف</button>
+                </td>
+            </tr>`;
+            tableBody.innerHTML += row;
+        });
+
+        // تحديث ملخص الإحصائيات
+        document.getElementById('totalFuel').innerText = totalFuel.toFixed(1) + " لتر";
+        document.getElementById('totalTrips').innerText = filteredTrips.length;
+    }
+
+    function deleteTrip(index) {
+        if(confirm("هل أنتِ متأكدة من حذف هذه الرحلة؟")) {
+            let allTrips = JSON.parse(localStorage.getItem('trips')) || [];
+            allTrips.splice(index, 1);
+            localStorage.setItem('trips', JSON.stringify(allTrips));
+            loadTrips();
+        }
+    }
+
+    function clearAllData() {
+        if(confirm("تحذير: سيتم مسح كافة البيانات المسجلة! هل تريدين المتابعة؟")) {
+            localStorage.removeItem('trips');
+            loadTrips();
+        }
+    }
+
+    function exportToExcel() {
+        const table = document.getElementById("tripTable");
+        const wb = XLSX.utils.table_to_book(table, {sheet: "سجل السولار"});
+        XLSX.writeFile(wb, "Solar_Consumption_Report.xlsx");
+    }
+
+    window.onload = loadTrips;
+</script>
+</body>
+</html>

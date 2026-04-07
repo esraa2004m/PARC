@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل استهلاك السولار - PARC</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+   <div class="container">
+    <div class="logo-header">
+        <img src="parc-logo.png" alt="PARC Logo"> 
+    </div>
+    
+    <header>
+        <h1 style="font-size: 1.3rem; text-align: center;">نظام متابعة السولار</h1>
+        <p style="text-align: center; color: #7f8c8d;">يرجى إدخال بيانات الرحلة بدقة</p>
+    </header>
+    </div>
+
+        <form id="movementForm">
+            <div class="input-group">
+                <label>اسم السائق</label>
+                <select id="driverName" required style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px;">
+                    <option value="">اختر اسمك...</option>
+                    <option value="عبدالرحمن حمدان">عبدالرحمن حمدان</option>
+                    <option value="محمد النجار">محمد النجار</option>
+                    <option value="أيمن معروف - ابو العبد">أيمن معروف - ابو العبد</option>
+                    <option value="محمد حجازي">محمد حجازي</option>
+                    <option value="يحيى ابو تيلخ">يحيى ابو تيلخ</option>
+                    <option value="ياسر سكر">ياسر سكر</option>
+                    <option value="محمد حمدان - ابو السعيد">محمد حمدان - ابو السعيد</option>
+                    <option value="هلال ابو عمرة">هلال ابو عمرة</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>المشروع</label>
+                <input type="text" id="project" placeholder="اسم المشروع" required>
+            </div>
+
+            <div class="input-group">
+                <label>مسار الرحلة (من - إلى)</label>
+                <input type="text" id="route" placeholder="مثال: غزة - رفح" required>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <div class="input-group" style="flex: 1;">
+                    <label>العداد (بدء)</label>
+                    <input type="number" id="odometerStart" placeholder="0000" required>
+                </div>
+                <div class="input-group" style="flex: 1;">
+                    <label>العداد (نهاية)</label>
+                    <input type="number" id="odometerEnd" placeholder="0000" required>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>الوقود المستلم (لتر)</label>
+                <input type="number" id="fuelReceived" value="0">
+            </div>
+
+            <div class="input-group">
+                <label>تحميل صورة (العداد أو الفاتورة)</label>
+                <input type="file" id="tripPhoto" accept="image/*" style="width: 100%; padding: 10px; border: 2px solid #ddd; border-radius: 8px;">
+                <div id="file-name" class="file-name" style="color: #7f8c8d; font-size: 0.9rem; margin-top: 5px; text-align: center;"></div>
+            </div>
+
+            <button type="submit" class="btn-submit">تسجيل الرحلة</button>
+        </form>
+    </div>
+
+<script>
+    // دالة لتحويل ملف الصورة إلى نص Base64 لتخزينه في الذاكرة
+    function getBase64(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = error => reject(error);
+        });
+    }
+
+    document.getElementById('movementForm').onsubmit = async function(e) {
+        e.preventDefault();
+
+        const start = parseFloat(document.getElementById('odometerStart').value);
+        const end = parseFloat(document.getElementById('odometerEnd').value);
+
+        // التحقق من منطقية العداد
+        if (end < start) {
+            alert("خطأ: عداد النهاية لا يمكن أن يكون أصغر من عداد البدء!");
+            return;
+        }
+
+        // معالجة الصورة
+        const photoInput = document.getElementById('tripPhoto');
+        let photoData = "";
+
+        if (photoInput.files.length > 0) {
+            try {
+                // ننتظر تحويل الصورة قبل إتمام عملية الحفظ
+                photoData = await getBase64(photoInput.files[0]);
+            } catch (error) {
+                console.error("خطأ في قراءة الصورة:", error);
+                alert("حدث خطأ أثناء معالجة الصورة.");
+                return;
+            }
+        }
+
+        // تجميع بيانات الرحلة وحساب المسافة والاستهلاك تلقائياً
+        const trip = {
+            driver: document.getElementById('driverName').value,
+            date: new Date().toLocaleDateString('en-CA'),
+            project: document.getElementById('project').value,
+            route: document.getElementById('route').value,
+            start: start,
+            end: end,
+            distance: (end - start).toFixed(1),
+            fuelCons: ((end - start) / 8.5).toFixed(1),
+            fuelRec: document.getElementById('fuelReceived').value || 0,
+            photo: photoData // تخزين نص الصورة Base64 هنا
+        };
+
+        // الحفظ في LocalStorage
+        let allTrips = JSON.parse(localStorage.getItem('trips')) || [];
+        allTrips.push(trip);
+        
+        try {
+            // ملاحظة تقنية: تخزين الصور Base64 يستهلك مساحة التخزين (~5MB) بسرعة.
+            localStorage.setItem('trips', JSON.stringify(allTrips));
+            alert("تم تسجيل الرحلة بنجاح لسائق: " + trip.driver);
+            window.location.href = "admin.html"; 
+        } catch (error) {
+            // تنبيه في حال امتلاء مساحة المتصفح
+            alert("فشلت عملية الحفظ! قد تكون مساحة التخزين ممتلئة بسبب الصور الكبيرة.");
+        }
+    };
+
+    // إظهار اسم الملف المختار للسائق لتأكيد التحميل
+    document.getElementById('tripPhoto').onchange = function () {
+        const fileNameDisplay = document.getElementById('file-name');
+        if (this.files.length > 0) {
+            fileNameDisplay.innerText = "✅ تم اختيار: " + this.files[0].name;
+            fileNameDisplay.style.color = "#27ae60";
+        }
+    };
+</script>
+</body>
+</html>
